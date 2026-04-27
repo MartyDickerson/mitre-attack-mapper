@@ -1,0 +1,53 @@
+{
+    "source": "SOC Log Analyzer + Phishing Analyzer",
+    "analyst": "Marty Dickerson",
+    "date": "2026-01-15",
+    "indicators": [
+        {
+            "type": "brute_force",
+            "ip": "203.0.113.45",
+            "detail": "6 failed SSH login attempts followed by successful login",
+            "tool": "soc-log-analyzer"
+        },
+        {
+            "type": "user_enumeration",
+            "ip": "198.51.100.7",
+            "detail": "Attempted logins with non-existent usernames: hacker, test, guest, oracle",
+            "tool": "soc-log-analyzer"
+        },
+        {
+            "type": "successful_login_after_failures",
+            "ip": "203.0.113.45",
+            "detail": "IP succeeded after 6 failures - possible credential stuffing",
+            "tool": "soc-log-analyzer"
+        },
+        {
+            "type": "external_ip_login",
+            "ip": "203.0.113.45",
+            "detail": "Successful root login from external IP",
+            "tool": "soc-log-analyzer"
+        },
+        {
+            "type": "sudo_usage",
+            "user": "user1",
+            "detail": "user1 ran /bin/bash via sudo - privilege escalation",
+            "tool": "soc-log-analyzer"
+        },
+        {
+            "type": "phishing_email",
+            "detail": "SPF/DKIM/DMARC failed. Reply-To mismatch. Hyperlink spoofing detected.",
+            "risk_score": 100,
+            "tool": "phishing-analyzer"
+        },
+        {
+            "type": "hyperlink_spoofing",
+            "detail": "Display URL shows paypal.com but href points to suspicious-domain.ru",
+            "tool": "phishing-analyzer"
+        },
+        {
+            "type": "url_shortener",
+            "detail": "bit.ly link used to hide malicious destination",
+            "tool": "phishing-analyzer"
+        }
+    ]
+}

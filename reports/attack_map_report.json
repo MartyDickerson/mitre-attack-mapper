@@ -1,0 +1,181 @@
+{
+    "generated_at": "2026-04-27 00:11:41",
+    "analyst": "Marty Dickerson",
+    "source": "SOC Log Analyzer + Phishing Analyzer",
+    "incident_date": "2026-01-15",
+    "total_techniques_mapped": 8,
+    "total_tactics_covered": 5,
+    "severity_summary": {
+        "CRITICAL": 3,
+        "HIGH": 4,
+        "MEDIUM": 1
+    },
+    "attack_map": {
+        "Credential Access": [
+            {
+                "technique": "Brute Force",
+                "tech_id": "T1110",
+                "subtechnique": "Password Guessing",
+                "sub_id": "T1110.001",
+                "severity": "HIGH",
+                "indicator": {
+                    "type": "brute_force",
+                    "ip": "203.0.113.45",
+                    "detail": "6 failed SSH login attempts followed by successful login",
+                    "tool": "soc-log-analyzer"
+                },
+                "mitigation": [
+                    "Implement account lockout after N failed attempts",
+                    "Enable Multi-Factor Authentication (MFA)",
+                    "Use a SIEM rule to alert on >5 failures from same IP",
+                    "Block offending IPs via firewall or WAF"
+                ],
+                "detection": "Monitor for EventID 4625 (Windows) or 'Failed password' in auth.log (Linux)"
+            }
+        ],
+        "Reconnaissance": [
+            {
+                "technique": "Gather Victim Identity Information",
+                "tech_id": "T1589",
+                "subtechnique": "Email Addresses / Usernames",
+                "sub_id": "T1589.003",
+                "severity": "HIGH",
+                "indicator": {
+                    "type": "user_enumeration",
+                    "ip": "198.51.100.7",
+                    "detail": "Attempted logins with non-existent usernames: hacker, test, guest, oracle",
+                    "tool": "soc-log-analyzer"
+                },
+                "mitigation": [
+                    "Return generic error messages \u2014 never confirm if a username exists",
+                    "Rate-limit login attempts per IP",
+                    "Alert on 'invalid user' entries in auth.log"
+                ],
+                "detection": "Monitor auth logs for 'invalid user' entries from the same IP in short timeframes"
+            }
+        ],
+        "Initial Access": [
+            {
+                "technique": "Valid Accounts",
+                "tech_id": "T1078",
+                "subtechnique": "Local Accounts",
+                "sub_id": "T1078.003",
+                "severity": "CRITICAL",
+                "indicator": {
+                    "type": "successful_login_after_failures",
+                    "ip": "203.0.113.45",
+                    "detail": "IP succeeded after 6 failures - possible credential stuffing",
+                    "tool": "soc-log-analyzer"
+                },
+                "mitigation": [
+                    "Immediately investigate \u2014 treat as confirmed compromise",
+                    "Reset credentials for the affected account",
+                    "Review all actions taken after the successful login",
+                    "Enable MFA on all remote access services"
+                ],
+                "detection": "Correlate failed login events with subsequent success from the same IP"
+            },
+            {
+                "technique": "External Remote Services",
+                "tech_id": "T1133",
+                "subtechnique": null,
+                "sub_id": null,
+                "severity": "HIGH",
+                "indicator": {
+                    "type": "external_ip_login",
+                    "ip": "203.0.113.45",
+                    "detail": "Successful root login from external IP",
+                    "tool": "soc-log-analyzer"
+                },
+                "mitigation": [
+                    "Restrict SSH access to known IP ranges via firewall rules",
+                    "Disable direct root login over SSH (PermitRootLogin no)",
+                    "Use VPN or jump host for all remote access",
+                    "Alert on any external IP successful login"
+                ],
+                "detection": "Monitor for successful logins from IPs outside known corporate ranges"
+            },
+            {
+                "technique": "Phishing",
+                "tech_id": "T1566",
+                "subtechnique": "Spearphishing Link",
+                "sub_id": "T1566.002",
+                "severity": "CRITICAL",
+                "indicator": {
+                    "type": "phishing_email",
+                    "detail": "SPF/DKIM/DMARC failed. Reply-To mismatch. Hyperlink spoofing detected.",
+                    "risk_score": 100,
+                    "tool": "phishing-analyzer"
+                },
+                "mitigation": [
+                    "Enable and enforce DMARC with reject policy",
+                    "Deploy email security gateway (Proofpoint, Mimecast)",
+                    "Train users to recognize phishing indicators",
+                    "Report to abuse@[sending-domain] and block sender"
+                ],
+                "detection": "Monitor email gateway logs for SPF/DKIM/DMARC failures combined with urgency language"
+            }
+        ],
+        "Privilege Escalation": [
+            {
+                "technique": "Abuse Elevation Control Mechanism",
+                "tech_id": "T1548",
+                "subtechnique": "Sudo and Sudo Caching",
+                "sub_id": "T1548.003",
+                "severity": "HIGH",
+                "indicator": {
+                    "type": "sudo_usage",
+                    "user": "user1",
+                    "detail": "user1 ran /bin/bash via sudo - privilege escalation",
+                    "tool": "soc-log-analyzer"
+                },
+                "mitigation": [
+                    "Apply principle of least privilege \u2014 restrict sudo to specific commands",
+                    "Log all sudo usage (already enabled in most Linux distros)",
+                    "Alert on sudo /bin/bash or /bin/sh \u2014 signs of full shell escalation",
+                    "Audit /etc/sudoers regularly"
+                ],
+                "detection": "Monitor sudo logs for unrestricted shell commands (/bin/bash, /bin/sh)"
+            }
+        ],
+        "Defense Evasion": [
+            {
+                "technique": "Masquerading",
+                "tech_id": "T1036",
+                "subtechnique": "Match Legitimate Name or Location",
+                "sub_id": "T1036.005",
+                "severity": "CRITICAL",
+                "indicator": {
+                    "type": "hyperlink_spoofing",
+                    "detail": "Display URL shows paypal.com but href points to suspicious-domain.ru",
+                    "tool": "phishing-analyzer"
+                },
+                "mitigation": [
+                    "Enable link scanning in email security gateway",
+                    "Use browser extensions that show real URL destinations",
+                    "Train users to hover over links before clicking",
+                    "Sandbox all URLs in incoming emails"
+                ],
+                "detection": "Parse email HTML for anchor tags where display text differs from href value"
+            },
+            {
+                "technique": "Obfuscated Files or Information",
+                "tech_id": "T1027",
+                "subtechnique": null,
+                "sub_id": null,
+                "severity": "MEDIUM",
+                "indicator": {
+                    "type": "url_shortener",
+                    "detail": "bit.ly link used to hide malicious destination",
+                    "tool": "phishing-analyzer"
+                },
+                "mitigation": [
+                    "Block known URL shortener domains at the email gateway",
+                    "Automatically expand and scan shortened URLs",
+                    "Flag all shortened URLs for analyst review"
+                ],
+                "detection": "Scan email body for known URL shortener domains (bit.ly, tinyurl.com, etc.)"
+            }
+        ]
+    }
+}
